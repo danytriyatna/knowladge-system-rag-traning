@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
+import { withInsightBasePath } from "@/lib/base-path";
 import { JP_INSIGHT_DOCUMENTS } from "@/lib/jpInsightKnowledge";
 import { resolvePortalUrls } from "@/lib/portalExtract";
 import { ExternalLink, BookOpen, ShieldCheck, Sparkles, ArrowLeft } from "lucide-react";
@@ -88,7 +89,7 @@ export default function PanduanPage() {
           <div className="flex items-center gap-3">
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#D9E1EC] bg-white p-1.5 shadow-xs">
               <Image
-                src="/logo-pu.png"
+                src={withInsightBasePath("/logo-pu.png")}
                 alt="Logo Kementerian PU"
                 width={36}
                 height={36}

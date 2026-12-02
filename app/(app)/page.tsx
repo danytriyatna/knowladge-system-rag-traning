@@ -441,7 +441,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <div className="flex h-9 items-center rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-black/10 shrink-0">
               <Image
-                src="/kemenpu_pill_clean.png"
+                src={withInsightBasePath("/kemenpu_pill_clean.png")}
                 alt="Kementerian Pekerjaan Umum"
                 width={136}
                 height={32}

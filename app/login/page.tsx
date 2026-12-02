@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { usePublicPortalUrls } from "@/lib/public-config";
 
 export default function LoginPage() {
@@ -60,7 +61,7 @@ export default function LoginPage() {
               <div className="flex items-center gap-3">
                 <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white p-2 shadow-md">
                   <Image
-                    src="/logo-pu.png"
+                    src={withInsightBasePath("/logo-pu.png")}
                     alt="Logo PU"
                     width={44}
                     height={44}
@@ -138,7 +139,7 @@ export default function LoginPage() {
                 </p>
               </div>
               <Image
-                src="/kemenpu_pill_clean.png"
+                src={withInsightBasePath("/kemenpu_pill_clean.png")}
                 alt="Kementerian PU"
                 width={116}
                 height={28}

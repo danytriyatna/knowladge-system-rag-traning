@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   basePath: "/insight",
+  images: { unoptimized: true },
   poweredByHeader: false,
   async headers() {
     return [

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { withInsightBasePath } from "@/lib/base-path";
 
 const DISMISS_KEY = "jp_insight_chat_widget_dismissed";
 
@@ -64,7 +65,7 @@ export default function ChatWidget({ onOpen }: { onOpen: () => void }) {
           <span className="notify-ping absolute inset-0 rounded-full bg-[#EAB308]/40" />
         )}
         <Image
-          src="/jp-insight-logo.png?v=20261115_v2_gold_ring"
+          src={withInsightBasePath("/jp-insight-logo.png?v=20261115_v2_gold_ring")}
           alt="Maskot JP Insight"
           width={56}
           height={56}
