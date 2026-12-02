@@ -77,7 +77,7 @@ export default function PanduanPage() {
   const { lead, sections } = parsePanduanSections(doc?.content ?? "");
   const { publicBaseUrl: ojsPublicUrl } = resolvePortalUrls();
   const mqcPublicUrl =
-    process.env.MQC_PUBLIC_URL?.trim() || "http://localhost:3000/dashboard";
+    process.env.MQC_PUBLIC_URL?.trim() || "http://localhost:3000/mqc/dashboard";
 
   return (
     <div className="flex min-h-screen w-full flex-col puskim-canvas text-foreground">

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { normalizeInsightPublicBaseUrl } from "@/lib/base-path";
 import { sql } from "@/lib/db";
 import { embedTexts } from "@/lib/embedding";
 import { searchSimilarChunks, countEmbeddings } from "@/lib/rag";
@@ -26,7 +27,7 @@ function resolveJpInsightPublicOrigin(request: Request): string {
     process.env.JP_INSIGHT_PUBLIC_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (explicit) {
-    return explicit.replace(/\/+$/, "");
+    return normalizeInsightPublicBaseUrl(explicit);
   }
 
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -34,11 +35,11 @@ function resolveJpInsightPublicOrigin(request: Request): string {
   if (host) {
     const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
     const proto = forwardedProto || (new URL(request.url).protocol.replace(":", "") || "http");
-    return `${proto}://${host}`;
+    return normalizeInsightPublicBaseUrl(`${proto}://${host}`);
   }
 
   try {
-    return new URL(request.url).origin;
+    return normalizeInsightPublicBaseUrl(new URL(request.url).origin);
   } catch {
     return "";
   }

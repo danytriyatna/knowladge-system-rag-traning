@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -159,7 +160,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
 
   const loadRuns = useCallback(async () => {
     try {
-      const res = await fetch(`/api/sync/status?page=${runsPage}&limit=${runsPageSize}`);
+      const res = await fetch(withInsightBasePath(`/api/sync/status?page=${runsPage}&limit=${runsPageSize}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat status sinkronisasi");
       setRuns(data.runs ?? []);
@@ -176,7 +177,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
   // Cek progress sinkronisasi yang sedang berjalan
   const checkProgress = useCallback(async () => {
     try {
-      const res = await fetch("/api/sync/progress");
+      const res = await fetch(withInsightBasePath("/api/sync/progress"));
       if (!res.ok) return;
       const data: { isRunning: boolean; activeRun: ActiveSyncProgress | null } = await res.json();
 
@@ -222,7 +223,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
     setCancelling(false);
 
     try {
-      const res = await fetch("/api/sync/ojs", {
+      const res = await fetch(withInsightBasePath("/api/sync/ojs"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "async" }),
@@ -246,7 +247,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
     setPortalSummary(null);
 
     try {
-      const res = await fetch("/api/sync/portal", {
+      const res = await fetch(withInsightBasePath("/api/sync/portal"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ includePortal: true, includeJpInsightInfo: true }),
@@ -272,7 +273,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
     }
     setCancelling(true);
     try {
-      const res = await fetch("/api/sync/cancel", {
+      const res = await fetch(withInsightBasePath("/api/sync/cancel"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ syncRunId: progress?.syncRunId }),
@@ -296,7 +297,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
     setModalFilterStatus("all");
 
     try {
-      const res = await fetch(`/api/sync/runs/${runId}`);
+      const res = await fetch(withInsightBasePath(`/api/sync/runs/${runId}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat rincian naskah");
       setModalDetail(data.run);

@@ -14,6 +14,7 @@ import ChatPanel from "@/app/components/ChatPanel";
 import ChatWidget from "@/app/components/ChatWidget";
 import AccountMenu from "@/app/components/AccountMenu";
 import { usePublicPortalUrls } from "@/lib/public-config";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -224,7 +225,7 @@ export default function Home() {
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/auth/session")
+    fetch(withInsightBasePath("/api/auth/session"))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (ignore) return;
@@ -259,14 +260,14 @@ export default function Home() {
   }
 
   async function loadDocuments() {
-    const res = await fetch("/api/documents");
+    const res = await fetch(withInsightBasePath("/api/documents"));
     const data = await res.json();
     setDocuments(data.documents ?? []);
   }
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/documents")
+    fetch(withInsightBasePath("/api/documents"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setDocuments(data.documents ?? []);
@@ -412,7 +413,7 @@ export default function Home() {
     formData.append("mode", mode);
 
     try {
-      const res = await fetch("/api/documents", {
+      const res = await fetch(withInsightBasePath("/api/documents"), {
         method: "POST",
         body: formData,
       });

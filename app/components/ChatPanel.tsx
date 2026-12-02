@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { withInsightBasePath } from "@/lib/base-path";
 import {
   MessageScrollerProvider,
   MessageScroller,
@@ -170,7 +171,7 @@ export default function ChatPanel({
   // Fetch initial history
   React.useEffect(() => {
     let ignore = false;
-    fetch("/api/chat/history")
+    fetch(withInsightBasePath("/api/chat/history"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setChatHistory(data.history ?? []);
@@ -218,7 +219,7 @@ export default function ChatPanel({
     setChatError(null);
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch(withInsightBasePath("/api/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -273,7 +274,7 @@ export default function ChatPanel({
     setHistoryLoadingId(historyId);
     setChatError(null);
     try {
-      const res = await fetch(`/api/chat/history/${historyId}`);
+      const res = await fetch(withInsightBasePath(`/api/chat/history/${historyId}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat riwayat chat");
       setChatMessages([
@@ -311,7 +312,7 @@ export default function ChatPanel({
     if (activeHistoryId === historyId) handleNewChat();
 
     try {
-      const res = await fetch(`/api/chat/history/${historyId}`, { method: "DELETE" });
+      const res = await fetch(withInsightBasePath(`/api/chat/history/${historyId}`), { method: "DELETE" });
       if (!res.ok) throw new Error();
     } catch {
       if (removed) setChatHistory((prev) => [removed, ...prev]);

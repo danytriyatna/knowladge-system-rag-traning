@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const { publicBaseUrl: ojsPublicUrl } = resolvePortalUrls();
   const mqcPublicUrl =
-    process.env.MQC_PUBLIC_URL?.trim() || "http://localhost:3000/dashboard";
+    process.env.MQC_PUBLIC_URL?.trim() || "http://localhost:3000/mqc/dashboard";
 
   return NextResponse.json(
     { ojsPublicUrl, mqcPublicUrl },

@@ -27,6 +27,7 @@ export function createBaseAuthConfig(): NextAuthConfig {
   const sessionCookieName = getSessionCookieName();
 
   return {
+    basePath: "/insight/api/auth",
     secret: getAuthSecret(),
     trustHost: true,
     useSecureCookies: secure,

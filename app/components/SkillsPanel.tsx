@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -37,7 +38,7 @@ export default function SkillsPanel() {
 
   async function loadSkills() {
     try {
-      const res = await fetch("/api/skills");
+      const res = await fetch(withInsightBasePath("/api/skills"));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat skill");
       setSkills(data.skills ?? []);
@@ -48,7 +49,7 @@ export default function SkillsPanel() {
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/skills")
+    fetch(withInsightBasePath("/api/skills"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setSkills(data.skills ?? []);
@@ -90,7 +91,7 @@ export default function SkillsPanel() {
     setSaving(true);
     setError(null);
     try {
-      const url = editingId ? `/api/skills/${editingId}` : "/api/skills";
+      const url = withInsightBasePath(editingId ? `/api/skills/${editingId}` : "/api/skills");
       const method = editingId ? "PUT" : "POST";
       const res = await fetch(url, {
         method,
@@ -114,7 +115,7 @@ export default function SkillsPanel() {
         prev?.map((s) => (s.id === skill.id ? { ...s, enabled: s.enabled ? 0 : 1 } : s)) ?? null
     );
     try {
-      const res = await fetch(`/api/skills/${skill.id}`, {
+      const res = await fetch(withInsightBasePath(`/api/skills/${skill.id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -135,7 +136,7 @@ export default function SkillsPanel() {
     const removed = skills?.find((s) => s.id === skillId);
     setSkills((prev) => prev?.filter((s) => s.id !== skillId) ?? null);
     try {
-      const res = await fetch(`/api/skills/${skillId}`, { method: "DELETE" });
+      const res = await fetch(withInsightBasePath(`/api/skills/${skillId}`), { method: "DELETE" });
       if (!res.ok) throw new Error();
     } catch {
       if (removed) await loadSkills();

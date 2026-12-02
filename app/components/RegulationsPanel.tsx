@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -115,8 +116,8 @@ export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
   async function loadList() {
     try {
       const [listRes, outdatedRes] = await Promise.all([
-        fetch("/api/regulations"),
-        fetch("/api/regulations?view=outdated"),
+        fetch(withInsightBasePath("/api/regulations")),
+        fetch(withInsightBasePath("/api/regulations?view=outdated")),
       ]);
       const [listData, outdatedData] = await Promise.all([
         readJsonSafe<{ regulations?: RegulationSummary[] }>(listRes),
@@ -138,12 +139,12 @@ export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
   useEffect(() => {
     let ignore = false;
     Promise.all([
-      fetch("/api/regulations").then(async (res) => ({
+      fetch(withInsightBasePath("/api/regulations")).then(async (res) => ({
         ok: res.ok,
         status: res.status,
         data: await readJsonSafe<{ regulations?: RegulationSummary[] }>(res),
       })),
-      fetch("/api/regulations?view=outdated").then(async (res) => ({
+      fetch(withInsightBasePath("/api/regulations?view=outdated")).then(async (res) => ({
         ok: res.ok,
         status: res.status,
         data: await readJsonSafe<{ outdated?: OutdatedEdition[] }>(res),
@@ -176,7 +177,7 @@ export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
     setError(null);
     setLinkError(null);
     try {
-      const res = await fetch(`/api/regulations?nomor=${encodeURIComponent(nomorLengkap)}`);
+      const res = await fetch(withInsightBasePath(`/api/regulations?nomor=${encodeURIComponent(nomorLengkap)}`));
       const data = await readJsonSafe<{ detail?: RegulationDetail }>(res);
       if (!res.ok) {
         throw new Error(data?.error ?? `Gagal memuat rincian regulasi (HTTP ${res.status})`);
@@ -203,7 +204,7 @@ export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
     setSavingLink(true);
     setLinkError(null);
     try {
-      const res = await fetch("/api/regulations", {
+      const res = await fetch(withInsightBasePath("/api/regulations"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -228,7 +229,7 @@ export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
     setBackfilling(true);
     setError(null);
     try {
-      const res = await fetch("/api/regulations", { method: "POST" });
+      const res = await fetch(withInsightBasePath("/api/regulations"), { method: "POST" });
       const data = await readJsonSafe<{ documents?: number; mentions?: number }>(res);
       if (!res.ok) {
         throw new Error(data?.error ?? `Panen regulasi gagal (HTTP ${res.status})`);

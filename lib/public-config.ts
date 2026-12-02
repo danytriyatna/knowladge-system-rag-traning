@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 
 export interface PublicPortalUrls {
   ojsPublicUrl: string;
@@ -9,11 +10,11 @@ export interface PublicPortalUrls {
 
 const DEFAULT_PORTAL_URLS: PublicPortalUrls = {
   ojsPublicUrl: "http://localhost:8000/index.php/JP",
-  mqcPublicUrl: "http://localhost:3000/dashboard",
+  mqcPublicUrl: "http://localhost:3000/mqc/dashboard",
 };
 
 /**
- * Mengambil URL portal OJS dan MQC dari runtime server (/api/public-config)
+ * Mengambil URL portal OJS dan MQC dari runtime server (/insight/api/public-config)
  * sehingga satu image Docker portabel di localhost maupun IP VPS.
  */
 export function usePublicPortalUrls(): PublicPortalUrls {
@@ -21,7 +22,7 @@ export function usePublicPortalUrls(): PublicPortalUrls {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/public-config", { cache: "no-store" })
+    fetch(withInsightBasePath("/api/public-config"), { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Partial<PublicPortalUrls> | null) => {
         if (cancelled || !data) return;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -80,7 +81,7 @@ export default function AdminPanel() {
 
   async function loadUsers() {
     try {
-      const res = await fetch("/api/admin/users");
+      const res = await fetch(withInsightBasePath("/api/admin/users"));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat daftar pengguna");
       setUsers(data.users ?? []);
@@ -91,7 +92,7 @@ export default function AdminPanel() {
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/admin/users")
+    fetch(withInsightBasePath("/api/admin/users"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setUsers(data.users ?? []);
@@ -99,7 +100,7 @@ export default function AdminPanel() {
       .catch(() => {
         if (!ignore) setUserError("Gagal memuat daftar pengguna");
       });
-    fetch("/api/admin/audit-log")
+    fetch(withInsightBasePath("/api/admin/audit-log"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setLogs(data.logs ?? []);
@@ -107,7 +108,7 @@ export default function AdminPanel() {
       .catch(() => {
         if (!ignore) setLogError("Gagal memuat log audit");
       });
-    fetch("/api/admin/chat-history")
+    fetch(withInsightBasePath("/api/admin/chat-history"))
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) setChatHistory(data.history ?? []);
@@ -125,7 +126,7 @@ export default function AdminPanel() {
     setSaving(true);
     setUserError(null);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch(withInsightBasePath("/api/admin/users"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

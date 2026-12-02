@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -108,7 +109,7 @@ export default function DocumentDetailPage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/session")
+    fetch(withInsightBasePath("/api/auth/session"))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.user?.role === "admin") setIsAdmin(true);
@@ -119,7 +120,7 @@ export default function DocumentDetailPage() {
   useEffect(() => {
     if (!id) return;
     let ignore = false;
-    fetch(`/api/documents/${id}`)
+    fetch(withInsightBasePath(`/api/documents/${id}`))
       .then((res) => {
         if (!res.ok) throw new Error("Gagal memuat dokumen");
         return res.json();
@@ -147,7 +148,7 @@ export default function DocumentDetailPage() {
     setChunkLoading(true);
     setChunkError(null);
     try {
-      const res = await fetch(`/api/documents/${id}/chunks`);
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}/chunks`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat chunk");
       setChunks(data.chunks);
@@ -162,7 +163,7 @@ export default function DocumentDetailPage() {
     setChunkCreating(true);
     setChunkError(null);
     try {
-      const res = await fetch(`/api/documents/${id}/chunks`, { method: "POST" });
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}/chunks`), { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat chunk");
       setChunks(data.chunks);
@@ -180,7 +181,7 @@ export default function DocumentDetailPage() {
     setEmbeddingLoading(true);
     setEmbeddingError(null);
     try {
-      const res = await fetch(`/api/documents/${id}/embeddings`);
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat embedding");
       setEmbeddings(data.embeddings);
@@ -196,7 +197,7 @@ export default function DocumentDetailPage() {
     setEmbeddingElapsed(0);
     setEmbeddingError(null);
     try {
-      const res = await fetch(`/api/documents/${id}/embeddings`, { method: "POST" });
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings`), { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat embedding");
       setEmbeddings(data.embeddings);
@@ -219,7 +220,7 @@ export default function DocumentDetailPage() {
     setEmbeddingDetailLoadingId(embeddingId);
     setEmbeddingDetailError(null);
     try {
-      const res = await fetch(`/api/documents/${id}/embeddings/${embeddingId}`);
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings/${embeddingId}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat detail embedding");
       setEmbeddingDetails((prev) => ({ ...prev, [embeddingId]: data.embedding }));
@@ -233,7 +234,7 @@ export default function DocumentDetailPage() {
   async function handleDelete() {
     if (!confirm("Hapus dokumen ini beserta seluruh teks, chunk, dan embedding-nya?")) return;
     try {
-      const res = await fetch(`/api/documents/${id}`, { method: "DELETE" });
+      const res = await fetch(withInsightBasePath(`/api/documents/${id}`), { method: "DELETE" });
       if (!res.ok) throw new Error();
       router.push("/");
     } catch {
@@ -249,7 +250,7 @@ export default function DocumentDetailPage() {
     }
   })();
 
-  const fileUrl = `/api/documents/${id}/file`;
+  const fileUrl = withInsightBasePath(`/api/documents/${id}/file`);
 
   return (
     <div className="flex min-h-screen w-full flex-col puskim-canvas text-foreground">

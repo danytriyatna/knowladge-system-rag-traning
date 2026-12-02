@@ -191,7 +191,7 @@ export function buildChatSourceCitation(
       : "ojs_harvest";
 
   const cleanInsightBase = jpInsightBaseUrl.trim().replace(/\/+$/, "");
-  const fallbackInfoUrl = cleanInsightBase ? `${cleanInsightBase}/panduan` : "/panduan";
+  const fallbackInfoUrl = cleanInsightBase ? `${cleanInsightBase}/panduan` : "/insight/panduan";
   const resolvedSourceUrl =
     chunk.source_url ??
     (validSource === "jp_insight_info" ? fallbackInfoUrl : null);

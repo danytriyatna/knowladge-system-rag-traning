@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Lora } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthSessionProvider } from "@/app/components/AuthSessionProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -33,8 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} ${lora.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <Toaster position="bottom-right" richColors />
+        <AuthSessionProvider>
+          {children}
+          <Toaster position="bottom-right" richColors />
+        </AuthSessionProvider>
       </body>
     </html>
   );

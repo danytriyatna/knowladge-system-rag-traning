@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { withInsightBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -54,7 +55,7 @@ export default function GapPanel({ isAdmin }: { isAdmin: boolean }) {
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/claims")
+    fetch(withInsightBasePath("/api/claims"))
       .then((res) => res.json())
       .then((data) => {
         if (ignore) return;
@@ -75,7 +76,7 @@ export default function GapPanel({ isAdmin }: { isAdmin: boolean }) {
     setError(null);
     setHarvestNote(null);
     try {
-      const res = await fetch("/api/claims", { method: "POST" });
+      const res = await fetch(withInsightBasePath("/api/claims"), { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Panen celah riset gagal");
       setHarvestNote(`Panen selesai: ${data.added ?? 0} pernyataan baru ditambahkan.`);
