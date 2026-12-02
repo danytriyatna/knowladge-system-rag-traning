@@ -70,7 +70,7 @@ export function createBaseAuthConfig(): NextAuthConfig {
       },
     },
     pages: {
-      signIn: "/login",
+      signIn: "/insight/login",
     },
     providers: [],
     callbacks: {
