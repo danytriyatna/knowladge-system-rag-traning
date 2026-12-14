@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -56,15 +57,15 @@ export default function GapPanel({ isAdmin }: { isAdmin: boolean }) {
   useEffect(() => {
     let ignore = false;
     fetch(withInsightBasePath("/api/claims"))
-      .then((res) => res.json())
+      .then((res) => readInsightApiJson(res, "Gagal memuat celah riset"))
       .then((data) => {
         if (ignore) return;
         setClaims(data.claims ?? []);
         setRingkasan(data.ringkasan ?? null);
         setKandidat(data.kandidat_count ?? 0);
       })
-      .catch(() => {
-        if (!ignore) setError("Gagal memuat celah riset");
+      .catch((err) => {
+        if (!ignore) setError(err instanceof Error ? err.message : "Gagal memuat celah riset");
       });
     return () => {
       ignore = true;
@@ -77,7 +78,7 @@ export default function GapPanel({ isAdmin }: { isAdmin: boolean }) {
     setHarvestNote(null);
     try {
       const res = await fetch(withInsightBasePath("/api/claims"), { method: "POST" });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Panen celah riset gagal");
       if (!res.ok) throw new Error(data.error ?? "Panen celah riset gagal");
       setHarvestNote(`Panen selesai: ${data.added ?? 0} pernyataan baru ditambahkan.`);
       setReloadKey((k) => k + 1);

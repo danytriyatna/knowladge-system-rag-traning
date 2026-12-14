@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -161,7 +162,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
   const loadRuns = useCallback(async () => {
     try {
       const res = await fetch(withInsightBasePath(`/api/sync/status?page=${runsPage}&limit=${runsPageSize}`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat status sinkronisasi");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat status sinkronisasi");
       setRuns(data.runs ?? []);
       setRunsTotal(typeof data.total === "number" ? data.total : (data.runs ?? []).length);
@@ -178,8 +179,16 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
   const checkProgress = useCallback(async () => {
     try {
       const res = await fetch(withInsightBasePath("/api/sync/progress"));
-      if (!res.ok) return;
-      const data: { isRunning: boolean; activeRun: ActiveSyncProgress | null } = await res.json();
+      if (!res.ok) {
+        if (res.status === 401) {
+          await readInsightApiJson(res, "Sesi habis");
+        }
+        return;
+      }
+      const data = await readInsightApiJson<{ isRunning: boolean; activeRun: ActiveSyncProgress | null }>(
+        res,
+        "Gagal memeriksa progres sinkronisasi",
+      );
 
       if (data.isRunning && data.activeRun) {
         setProgress(data.activeRun);
@@ -228,7 +237,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "async" }),
       });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memulai sinkronisasi");
       if (!res.ok) throw new Error(data.error ?? "Gagal memulai sinkronisasi");
 
       // Langsung panggil checkProgress untuk update state live
@@ -252,7 +261,15 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ includePortal: true, includeJpInsightInfo: true }),
       });
-      const data = await res.json();
+      const data = await readInsightApiJson<{
+        created: number;
+        updated: number;
+        skipped: number;
+        failed: number;
+        crawlBaseUrl: string;
+        publicBaseUrl: string;
+        error?: string;
+      }>(res, "Gagal menyinkronkan portal & info JP-Insight");
       if (!res.ok) throw new Error(data.error ?? "Gagal menyinkronkan portal & info JP-Insight");
       setPortalSummary(data);
       onSynced?.();
@@ -278,7 +295,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ syncRunId: progress?.syncRunId }),
       });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal membatalkan sinkronisasi");
       if (!res.ok) throw new Error(data.error ?? "Gagal membatalkan sinkronisasi");
       await checkProgress();
       await loadRuns();
@@ -298,7 +315,7 @@ export default function SyncPanel({ onSynced }: { onSynced?: () => void }) {
 
     try {
       const res = await fetch(withInsightBasePath(`/api/sync/runs/${runId}`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat rincian naskah");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat rincian naskah");
       setModalDetail(data.run);
     } catch (err) {

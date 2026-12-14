@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,7 @@ export default function SkillsPanel() {
   async function loadSkills() {
     try {
       const res = await fetch(withInsightBasePath("/api/skills"));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat skill");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat skill");
       setSkills(data.skills ?? []);
     } catch (err) {
@@ -50,12 +51,16 @@ export default function SkillsPanel() {
   useEffect(() => {
     let ignore = false;
     fetch(withInsightBasePath("/api/skills"))
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await readInsightApiJson(res, "Gagal memuat skill");
+        if (!res.ok) throw new Error(data.error ?? "Gagal memuat skill");
+        return data;
+      })
       .then((data) => {
         if (!ignore) setSkills(data.skills ?? []);
       })
-      .catch(() => {
-        if (!ignore) setError("Gagal memuat skill");
+      .catch((err) => {
+        if (!ignore) setError(err instanceof Error ? err.message : "Gagal memuat skill");
       });
     return () => {
       ignore = true;
@@ -98,7 +103,7 @@ export default function SkillsPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal menyimpan skill");
       if (!res.ok) throw new Error(data.error ?? "Gagal menyimpan skill");
       closeForm();
       await loadSkills();
@@ -125,10 +130,13 @@ export default function SkillsPanel() {
           enabled: !skill.enabled,
         }),
       });
-      if (!res.ok) throw new Error();
-    } catch {
+      if (!res.ok) {
+        const data = await readInsightApiJson(res, "Gagal mengubah status skill");
+        throw new Error(data.error ?? "Gagal mengubah status skill");
+      }
+    } catch (err) {
       await loadSkills();
-      setError("Gagal mengubah status skill");
+      setError(err instanceof Error ? err.message : "Gagal mengubah status skill");
     }
   }
 
@@ -137,10 +145,13 @@ export default function SkillsPanel() {
     setSkills((prev) => prev?.filter((s) => s.id !== skillId) ?? null);
     try {
       const res = await fetch(withInsightBasePath(`/api/skills/${skillId}`), { method: "DELETE" });
-      if (!res.ok) throw new Error();
-    } catch {
+      if (!res.ok) {
+        const data = await readInsightApiJson(res, "Gagal menghapus skill");
+        throw new Error(data.error ?? "Gagal menghapus skill");
+      }
+    } catch (err) {
       if (removed) await loadSkills();
-      setError("Gagal menghapus skill");
+      setError(err instanceof Error ? err.message : "Gagal menghapus skill");
     }
   }
 

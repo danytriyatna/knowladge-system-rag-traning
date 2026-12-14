@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import {
   MessageScrollerProvider,
   MessageScroller,
@@ -172,7 +173,7 @@ export default function ChatPanel({
   React.useEffect(() => {
     let ignore = false;
     fetch(withInsightBasePath("/api/chat/history"))
-      .then((res) => res.json())
+      .then((res) => readInsightApiJson(res, "Gagal memuat riwayat chat"))
       .then((data) => {
         if (!ignore) setChatHistory(data.history ?? []);
       })
@@ -231,12 +232,9 @@ export default function ChatPanel({
           },
         }),
       });
-      const data = await res.json().catch(() => null);
+      const data = await readInsightApiJson(res, `Gagal memperoleh jawaban (HTTP ${res.status})`);
       if (!res.ok) {
         throw new Error(data?.error ?? `Gagal memperoleh jawaban (HTTP ${res.status})`);
-      }
-      if (!data) {
-        throw new Error(`Respons server tidak valid (HTTP ${res.status})`);
       }
       setChatMessages((prev) => [
         ...prev,
@@ -275,7 +273,7 @@ export default function ChatPanel({
     setChatError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/chat/history/${historyId}`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat riwayat chat");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat riwayat chat");
       setChatMessages([
         {
@@ -313,10 +311,13 @@ export default function ChatPanel({
 
     try {
       const res = await fetch(withInsightBasePath(`/api/chat/history/${historyId}`), { method: "DELETE" });
-      if (!res.ok) throw new Error();
-    } catch {
+      if (!res.ok) {
+        const data = await readInsightApiJson(res, "Gagal menghapus riwayat");
+        throw new Error(data.error ?? "Gagal menghapus riwayat");
+      }
+    } catch (err) {
       if (removed) setChatHistory((prev) => [removed, ...prev]);
-      setChatError("Gagal menghapus riwayat, coba lagi");
+      setChatError(err instanceof Error ? err.message : "Gagal menghapus riwayat, coba lagi");
     }
   }
 

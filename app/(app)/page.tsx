@@ -15,6 +15,7 @@ import ChatWidget from "@/app/components/ChatWidget";
 import AccountMenu from "@/app/components/AccountMenu";
 import { usePublicPortalUrls } from "@/lib/public-config";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -260,17 +261,25 @@ export default function Home() {
   }
 
   async function loadDocuments() {
-    const res = await fetch(withInsightBasePath("/api/documents"));
-    const data = await res.json();
-    setDocuments(data.documents ?? []);
+    try {
+      const res = await fetch(withInsightBasePath("/api/documents"));
+      const data = await readInsightApiJson(res, "Gagal memuat daftar dokumen");
+      if (!res.ok) throw new Error(data.error ?? "Gagal memuat daftar dokumen");
+      setDocuments(data.documents ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat daftar dokumen");
+    }
   }
 
   useEffect(() => {
     let ignore = false;
     fetch(withInsightBasePath("/api/documents"))
-      .then((res) => res.json())
+      .then((res) => readInsightApiJson(res, "Gagal memuat daftar dokumen"))
       .then((data) => {
         if (!ignore) setDocuments(data.documents ?? []);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err instanceof Error ? err.message : "Gagal memuat daftar dokumen");
       });
     return () => {
       ignore = true;
@@ -417,7 +426,7 @@ export default function Home() {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal upload PDF");
       if (!res.ok) {
         throw new Error(data.error ?? "Gagal upload PDF");
       }

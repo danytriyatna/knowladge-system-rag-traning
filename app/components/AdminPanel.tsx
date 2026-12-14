@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -82,7 +83,7 @@ export default function AdminPanel() {
   async function loadUsers() {
     try {
       const res = await fetch(withInsightBasePath("/api/admin/users"));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat daftar pengguna");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat daftar pengguna");
       setUsers(data.users ?? []);
     } catch (err) {
@@ -93,28 +94,40 @@ export default function AdminPanel() {
   useEffect(() => {
     let ignore = false;
     fetch(withInsightBasePath("/api/admin/users"))
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await readInsightApiJson(res, "Gagal memuat daftar pengguna");
+        if (!res.ok) throw new Error(data.error ?? "Gagal memuat daftar pengguna");
+        return data;
+      })
       .then((data) => {
         if (!ignore) setUsers(data.users ?? []);
       })
-      .catch(() => {
-        if (!ignore) setUserError("Gagal memuat daftar pengguna");
+      .catch((err) => {
+        if (!ignore) setUserError(err instanceof Error ? err.message : "Gagal memuat daftar pengguna");
       });
     fetch(withInsightBasePath("/api/admin/audit-log"))
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await readInsightApiJson(res, "Gagal memuat log audit");
+        if (!res.ok) throw new Error(data.error ?? "Gagal memuat log audit");
+        return data;
+      })
       .then((data) => {
         if (!ignore) setLogs(data.logs ?? []);
       })
-      .catch(() => {
-        if (!ignore) setLogError("Gagal memuat log audit");
+      .catch((err) => {
+        if (!ignore) setLogError(err instanceof Error ? err.message : "Gagal memuat log audit");
       });
     fetch(withInsightBasePath("/api/admin/chat-history"))
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await readInsightApiJson(res, "Gagal memuat riwayat chat");
+        if (!res.ok) throw new Error(data.error ?? "Gagal memuat riwayat chat");
+        return data;
+      })
       .then((data) => {
         if (!ignore) setChatHistory(data.history ?? []);
       })
-      .catch(() => {
-        if (!ignore) setChatHistoryError("Gagal memuat riwayat chat");
+      .catch((err) => {
+        if (!ignore) setChatHistoryError(err instanceof Error ? err.message : "Gagal memuat riwayat chat");
       });
     return () => {
       ignore = true;
@@ -131,7 +144,7 @@ export default function AdminPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal membuat akun");
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat akun");
       setShowForm(false);
       setForm({ email: "", password: "", fullName: "", role: "unit_user", unit: "" });

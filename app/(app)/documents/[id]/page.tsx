@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -121,9 +122,10 @@ export default function DocumentDetailPage() {
     if (!id) return;
     let ignore = false;
     fetch(withInsightBasePath(`/api/documents/${id}`))
-      .then((res) => {
-        if (!res.ok) throw new Error("Gagal memuat dokumen");
-        return res.json();
+      .then(async (res) => {
+        const data = await readInsightApiJson(res, "Gagal memuat dokumen");
+        if (!res.ok) throw new Error(data.error ?? "Gagal memuat dokumen");
+        return data;
       })
       .then((data) => {
         if (!ignore) setDocument(data.document);
@@ -149,7 +151,7 @@ export default function DocumentDetailPage() {
     setChunkError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}/chunks`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat chunk");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat chunk");
       setChunks(data.chunks);
     } catch (err) {
@@ -164,7 +166,7 @@ export default function DocumentDetailPage() {
     setChunkError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}/chunks`), { method: "POST" });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal membuat chunk");
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat chunk");
       setChunks(data.chunks);
       setTab("chunks");
@@ -182,7 +184,7 @@ export default function DocumentDetailPage() {
     setEmbeddingError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat embedding");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat embedding");
       setEmbeddings(data.embeddings);
     } catch (err) {
@@ -198,7 +200,7 @@ export default function DocumentDetailPage() {
     setEmbeddingError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings`), { method: "POST" });
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal membuat embedding");
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat embedding");
       setEmbeddings(data.embeddings);
       setTab("embeddings");
@@ -221,7 +223,7 @@ export default function DocumentDetailPage() {
     setEmbeddingDetailError(null);
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}/embeddings/${embeddingId}`));
-      const data = await res.json();
+      const data = await readInsightApiJson(res, "Gagal memuat detail embedding");
       if (!res.ok) throw new Error(data.error ?? "Gagal memuat detail embedding");
       setEmbeddingDetails((prev) => ({ ...prev, [embeddingId]: data.embedding }));
     } catch (err) {
@@ -235,10 +237,13 @@ export default function DocumentDetailPage() {
     if (!confirm("Hapus dokumen ini beserta seluruh teks, chunk, dan embedding-nya?")) return;
     try {
       const res = await fetch(withInsightBasePath(`/api/documents/${id}`), { method: "DELETE" });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await readInsightApiJson(res, "Gagal menghapus dokumen");
+        throw new Error(data.error ?? "Gagal menghapus dokumen");
+      }
       router.push("/");
-    } catch {
-      setError("Gagal menghapus dokumen");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghapus dokumen");
     }
   }
 

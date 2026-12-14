@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { withInsightBasePath } from "@/lib/base-path";
+import { readInsightApiJson } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -87,11 +88,10 @@ function badgeClass(jenis: string) {
 type ApiErrorShape = { error?: string };
 
 async function readJsonSafe<T>(res: Response): Promise<(T & ApiErrorShape) | null> {
-  try {
-    return (await res.json()) as T & ApiErrorShape;
-  } catch {
-    return null;
-  }
+  return await readInsightApiJson<T & ApiErrorShape>(
+    res,
+    `Gagal memproses permintaan (HTTP ${res.status})`,
+  );
 }
 
 export default function RegulationsPanel({ isAdmin }: { isAdmin: boolean }) {
