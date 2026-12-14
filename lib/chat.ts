@@ -3,6 +3,23 @@ import type { RetrievedChunk } from "./rag";
 import { listEnabledSkills } from "./skills";
 
 const MODEL = process.env.GEMINI_CHAT_MODEL ?? "gemini-3.1-flash-lite";
+const FALLBACK_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  params: Omit<Parameters<typeof ai.models.generateContent>[0], "model">,
+) {
+  try {
+    return await ai.models.generateContent({ model: MODEL, ...params });
+  } catch (err) {
+    const info = describeGeminiError(err);
+    if ((info.kind === "overloaded" || info.kind === "rate_limit") && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL) {
+      await new Promise((r) => setTimeout(r, 500));
+      return await ai.models.generateContent({ model: FALLBACK_MODEL, ...params });
+    }
+    throw err;
+  }
+}
 
 export interface GeminiErrorInfo {
   status: number;
@@ -210,8 +227,7 @@ export async function synthesizeKajian(
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const response = await ai.models.generateContent({
-    model: MODEL,
+  const response = await generateWithFallback(ai, {
     contents: buildKajianPrompt(question, chunks),
     config: {
       responseMimeType: "application/json",
@@ -288,8 +304,7 @@ export async function answerFromContext(
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const response = await ai.models.generateContent({
-    model: MODEL,
+  const response = await generateWithFallback(ai, {
     contents: await buildPrompt(question, chunks),
     config: {
       responseMimeType: "application/json",
